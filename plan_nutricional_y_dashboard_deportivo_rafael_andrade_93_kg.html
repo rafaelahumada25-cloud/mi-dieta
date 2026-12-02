@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plan Nutricional & Dashboard Deportivo | Rafael Andrade (93 kg)</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Chart.js para gráficos interactivos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eefbfb',
+              100: '#d4f4f3',
+              200: '#ade9e7',
+              300: '#76d8d6',
+              400: '#37bebd',
+              500: '#00A09D', // Color principal Comiendo con Ciencia / Performance Teal
+              600: '#008282',
+              700: '#056869',
+              800: '#0a5355',
+              900: '#0d4547',
+            },
+            accent: {
+              500: '#F97316', // Naranja deportivo de la pauta
+              600: '#EA580C',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+    /* Personalización de scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00A09D;
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .tab-active {
+      background-color: #00A09D;
+      color: #ffffff;
+      box-shadow: 0 4px 14px 0 rgba(0, 160, 157, 0.39);
+    }
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .no-print { display: none !important; }
+      .glass-card { background: #ffffff !important; border: 1px solid #cbd5e1 !important; color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 selection:bg-brand-500 selection:text-white">
+
+  <!-- Barra Superior Fija -->
+  <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <!-- Identidad del Atleta -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center font-extrabold text-white text-lg shadow-lg shadow-brand-500/20">
+            RA
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-bold text-base sm:text-lg text-white tracking-tight">Rafael Andrade</h1>
+              <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-brand-500/20 text-brand-300 border border-brand-500/30">
+                93.0 kg Actual
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">24 años • 184.5 cm • Voleibol & Running • Pauta Ajustada</p>
+          </div>
+        </div>
+
+        <!-- Botón imprimir móvil -->
+        <button onclick="window.print()" class="md:hidden no-print p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1" title="Imprimir o Guardar PDF">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+        </button>
+      </div>
+
+      <!-- Selector Maestro: Día de Entrenamiento vs Día Normal -->
+      <div class="flex items-center gap-2 sm:gap-3 self-start md:self-auto w-full md:w-auto justify-between md:justify-end">
+        <div class="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center w-full sm:w-auto">
+          <button id="btnModeTrain" onclick="setDayMode('train')" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 bg-brand-500 text-white shadow-md">
+            <span>🏐</span>
+            <span>Día Entreno / Partido</span>
+          </button>
+          <button id="btnModeNormal" onclick="setDayMode('normal')" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 text-slate-400 hover:text-white">
+            <span>🧘‍♂️</span>
+            <span>Día Normal / Descanso</span>
+          </button>
+        </div>
+
+        <button onclick="window.print()" class="hidden md:flex no-print px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium items-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          <span>Exportar PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navegación de Pestañas -->
+    <nav class="max-w-7xl mx-auto mt-3 pt-2 border-t border-slate-800/80 flex overflow-x-auto gap-1.5 no-print pb-1">
+      <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn tab-active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5">
+        <span>📊</span> Dashboard & ISAK
+      </button>
+      <button onclick="switchTab('meals')" id="tab-meals" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800/70 transition flex items-center gap-1.5">
+        <span>🍽️</span> Menús Listos (Pesos & Macros)
+      </button>
+      <button onclick="switchTab('exchanges')" id="tab-exchanges" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800/70 transition flex items-center gap-1.5">
+        <span>⚖️</span> Porciones de Intercambio
+      </button>
+      <button onclick="switchTab('prep')" id="tab-prep" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800/70 transition flex items-center gap-1.5">
+        <span>🛒</span> Batch Cooking & Compras
+      </button>
+      <button onclick="switchTab('sport')" id="tab-sport" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800/70 transition flex items-center gap-1.5">
+        <span>⚡</span> Voleibol, Suplementos & Hábitos
+      </button>
+    </nav>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Banner Dinámico de Estado del Día -->
+    <div id="dayBanner" class="rounded-2xl bg-gradient-to-r from-brand-900/90 via-slate-900 to-slate-900 border border-brand-500/30 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span id="bannerBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-500 text-white uppercase tracking-wider">MODO ENTRENAMIENTO</span>
+          <span class="text-xs text-brand-300 font-medium">Ajustado a 93.0 kg (-1.9 kg desde evaluación ISAK)</span>
+        </div>
+        <h2 id="bannerTitle" class="text-lg sm:text-xl font-bold text-white">Alta Disponibilidad de Glucógeno & Recuperación Muscular</h2>
+        <p id="bannerDesc" class="text-xs sm:text-sm text-slate-300 mt-1">
+          Priorizamos carbohidratos complejos y simples peri-entreno (380g CHO) para potencia explosiva en salto/remate, manteniendo 185g de proteína para blindar tus 36.3 kg de masa muscular.
+        </p>
+      </div>
+      <div class="flex items-center gap-3 shrink-0 bg-slate-950/60 px-4 py-3 rounded-xl border border-slate-800">
+        <div class="text-right">
+          <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Meta Calórica Hoy</p>
+          <p id="bannerKcal" class="text-2xl sm:text-3xl font-extrabold text-brand-400">2,980 <span class="text-xs font-normal text-slate-400">kcal</span></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 1: DASHBOARD ANTROPOMÉTRICO & METABÓLICO                        -->
+    <!-- ===================================================================== -->
+    <section id="section-dashboard" class="tab-section space-y-6">
+      
+      <!-- Tarjetas KPI Principales -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <!-- KPI 1: Peso & Progreso -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-medium mb-2">
+            <span>PESO CORPORAL</span>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-semibold">-1.9 kg</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-2xl sm:text-3xl font-extrabold text-white">93.0</span>
+            <span class="text-sm text-slate-400">kg</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-2">ISAK inicial: <strong class="text-slate-200">94.9 kg</strong> • Meta cancha: <strong class="text-brand-400">88–89 kg</strong></p>
+        </div>
+
+        <!-- KPI 2: TMB & GET -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-medium mb-2">
+            <span>GASTO ENERGÉTICO (GET)</span>
+            <span id="kpiNafBadge" class="px-2 py-0.5 rounded-md bg-brand-500/20 text-brand-300 font-semibold">NAF 1.75</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpiGet" class="text-2xl sm:text-3xl font-extrabold text-white">3,435</span>
+            <span class="text-sm text-slate-400">kcal/día</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-2">TMB (93kg): <strong class="text-slate-200">1,963 kcal</strong> • Déficit: <strong id="kpiDeficit" class="text-accent-500">-455 kcal</strong></p>
+        </div>
+
+        <!-- KPI 3: Proteína Objetivo -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-medium mb-2">
+            <span>PROTEÍNA DIARIA</span>
+            <span class="px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 font-semibold">2.0 g/kg</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpiProt" class="text-2xl sm:text-3xl font-extrabold text-sky-400">186</span>
+            <span class="text-sm text-slate-400">g/día</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-2">Protege <strong class="text-slate-200">36.28 kg</strong> masa muscular (5.1 g/kg MM)</p>
+        </div>
+
+        <!-- KPI 4: Fibra & Hidratación -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-medium mb-2">
+            <span>FIBRA & AGUA</span>
+            <span class="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 font-semibold">Microbiota</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpiFiber" class="text-2xl sm:text-3xl font-extrabold text-purple-400">38</span>
+            <span class="text-sm text-slate-400">g fibra</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-2">Agua base: <strong id="kpiWater" class="text-slate-200">3.7 L/día</strong> (+500ml/h entreno)</p>
+        </div>
+      </div>
+
+      <!-- Barra de Distribución de Macronutrientes del Día -->
+      <div class="glass-card rounded-2xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-bold text-base text-white">Objetivos de Macronutrientes Ajustados a 93.0 kg</h3>
+            <p class="text-xs text-slate-400">Basado en guía de recomposición deportiva (Mifflin-St Jeor + ISAK)</p>
+          </div>
+          <span id="macroRatioText" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-800 text-brand-300 border border-slate-700">
+            51% CHO • 25% PROT • 24% LIP
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Carbohidratos -->
+          <div class="bg-slate-900/90 rounded-xl p-4 border border-slate-800">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-xs font-bold uppercase text-amber-400">Carbohidratos (CHO)</span>
+              <span id="macroChoPerKg" class="text-xs text-slate-400 font-medium">4.1 g/kg</span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span id="macroChoGrams" class="text-2xl font-extrabold text-white">380 g</span>
+              <span id="macroChoKcal" class="text-xs text-amber-300/90 font-semibold">1,520 kcal</span>
+            </div>
+            <div class="w-full bg-slate-800 h-2 rounded-full mt-2.5 overflow-hidden">
+              <div id="barCho" class="bg-amber-400 h-full rounded-full transition-all duration-500" style="width: 51%"></div>
+            </div>
+          </div>
+
+          <!-- Proteínas -->
+          <div class="bg-slate-900/90 rounded-xl p-4 border border-slate-800">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-xs font-bold uppercase text-sky-400">Proteínas (PROT)</span>
+              <span id="macroProtPerKg" class="text-xs text-slate-400 font-medium">2.0 g/kg</span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span id="macroProtGrams" class="text-2xl font-extrabold text-white">186 g</span>
+              <span id="macroProtKcal" class="text-xs text-sky-300/90 font-semibold">744 kcal</span>
+            </div>
+            <div class="w-full bg-slate-800 h-2 rounded-full mt-2.5 overflow-hidden">
+              <div id="barProt" class="bg-sky-400 h-full rounded-full transition-all duration-500" style="width: 25%"></div>
+            </div>
+          </div>
+
+          <!-- Lípidos -->
+          <div class="bg-slate-900/90 rounded-xl p-4 border border-slate-800">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-xs font-bold uppercase text-emerald-400">Lípidos / Grasas (LIP)</span>
+              <span id="macroLipPerKg" class="text-xs text-slate-400 font-medium">0.85 g/kg</span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span id="macroLipGrams" class="text-2xl font-extrabold text-white">79 g</span>
+              <span id="macroLipKcal" class="text-xs text-emerald-300/90 font-semibold">711 kcal</span>
+            </div>
+            <div class="w-full bg-slate-800 h-2 rounded-full mt-2.5 overflow-hidden">
+              <div id="barLip" class="bg-emerald-400 h-full rounded-full transition-all duration-500" style="width: 24%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráficos Interactivos (Chart.js) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Gráfico 1: Distribución Calórica de Macros -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col">
+          <h4 class="font-bold text-sm text-white mb-1">Distribución Calórica del Día</h4>
+          <p class="text-xs text-slate-400 mb-4">Proporción energética según modo seleccionado</p>
+          <div class="relative flex-1 min-h-[220px] flex items-center justify-center">
+            <canvas id="macroDoughnutChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 2: Fraccionamiento ISAK (Actual 93kg estimado vs ISAK 94.9kg) -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col">
+          <h4 class="font-bold text-sm text-white mb-1">Composición Corporal ISAK (4 Componentes)</h4>
+          <p class="text-xs text-slate-400 mb-4">Evaluación 94.9 kg vs Estimación Actual 93.0 kg</p>
+          <div class="relative flex-1 min-h-[220px]">
+            <canvas id="isakBarChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 3: Timing de Carbohidratos y Calorías por Comida -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col">
+          <h4 class="font-bold text-sm text-white mb-1">Timing Energético por Tiempo de Comida</h4>
+          <p class="text-xs text-slate-400 mb-4">Distribución de kcal y CHO alrededor del entrenamiento</p>
+          <div class="relative flex-1 min-h-[220px]">
+            <canvas id="timingBarChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Diagnóstico Antropométrico ISAK & Recomendaciones Clave -->
+      <div class="glass-card rounded-2xl p-5">
+        <h3 class="font-bold text-base text-white mb-3 flex items-center gap-2">
+          <span class="text-brand-400">🧬</span> Diagnóstico Antropométrico ISAK & Enfoque para Voleibol
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+          <div class="bg-slate-900/80 p-3.5 rounded-xl border border-slate-800">
+            <p class="text-slate-400 font-semibold uppercase mb-1">Somatotipo Meso-Endomorfo</p>
+            <p class="text-white font-bold text-sm mb-1">Endo: 5.8 • Meso: 4.8 • Ecto: 1.1</p>
+            <p class="text-slate-300 leading-relaxed">Gran base muscular (36.3 kg) y envergadura superior (190.1 cm, ideal para bloqueo/ataque), con reserva adiposa central (cintura 92.4 cm) que al reducirla mejorará tu salto vertical y agilidad.</p>
+          </div>
+          <div class="bg-slate-900/80 p-3.5 rounded-xl border border-slate-800">
+            <p class="text-slate-400 font-semibold uppercase mb-1">Índice Adiposo-Muscular</p>
+            <p class="text-amber-400 font-bold text-sm mb-1">0.88 (Alto) → Meta: &lt; 0.72</p>
+            <p class="text-slate-300 leading-relaxed">Por cada kg de músculo cargas 0.88 kg de tejido adiposo. Bajar de 94.9 kg a 93.0 kg ya redujo esta carga pasiva, mejorando la eficiencia mecánica en desplazamientos.</p>
+          </div>
+          <div class="bg-slate-900/80 p-3.5 rounded-xl border border-slate-800">
+            <p class="text-slate-400 font-semibold uppercase mb-1">Pliegues Clave (Suma 6: 123 mm)</p>
+            <p class="text-white font-bold text-sm mb-1">Abdominal: 30.5 • Cresta Ilíaca: 30.0</p>
+            <p class="text-slate-300 leading-relaxed">El 62.6% de la grasa se ubica en el tronco. Un déficit moderado (-450 kcal) con 2.0 g/kg de proteína permite oxidar grasa abdominal sin perder fuerza explosiva.</p>
+          </div>
+          <div class="bg-slate-900/80 p-3.5 rounded-xl border border-slate-800">
+            <p class="text-slate-400 font-semibold uppercase mb-1">Estrategia de Fibra (35–42 g/día)</p>
+            <p class="text-brand-400 font-bold text-sm mb-1">Saciedad + Microbiota + Glucemia</p>
+            <p class="text-slate-300 leading-relaxed">Según la guía de fibra, aportamos 35–40g diarios con avena, legumbres, linaza, chía y frutas con piel, pero <strong>baja en fibra justo antes de entrenar</strong> para evitar pesadez gástrica.</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 2: MENÚS LISTOS PARA COCINAR (PESOS EXACTOS Y MACROS EN VIVO) -->
+    <!-- ===================================================================== -->
+    <section id="section-meals" class="tab-section hidden space-y-6">
+      
+      <!-- Panel de Control de Menús + Barra de Progreso en Tiempo Real -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 sticky top-[108px] z-30 border-brand-500/40 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="font-bold text-base sm:text-lg text-white">Armador de Menú Listo para Cocinar</h3>
+              <span id="mealModeTag" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-500/20 text-brand-300 border border-brand-500/30">
+                Plan Día Entreno
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">Selecciona un menú completo o mezcla platos individuales. Los totales se recalculan al instante.</p>
+          </div>
+
+          <!-- Presets rápidos Opción A, B, C -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs text-slate-400 font-medium mr-1">Cargar Menú Completo:</span>
+            <button onclick="applyPresetMenu(0)" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-500 text-white hover:bg-brand-600 transition">
+              Opción A (Clásico Pollo/Arroz)
+            </button>
+            <button onclick="applyPresetMenu(1)" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">
+              Opción B (Legumbres & Pasta)
+            </button>
+            <button onclick="applyPresetMenu(2)" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">
+              Opción C (Vacuno/Atún & Papa)
+            </button>
+          </div>
+        </div>
+
+        <!-- Resumen Total Acumulado del Menú Seleccionado -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mt-4 pt-4 border-t border-slate-800">
+          <div class="bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800">
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>CALORÍAS TOTALES</span>
+              <span id="liveKcalTarget">/ 2980</span>
+            </div>
+            <p id="liveKcalVal" class="text-lg sm:text-xl font-extrabold text-brand-400">0 kcal</p>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-1"><div id="liveKcalBar" class="bg-brand-500 h-full rounded-full" style="width:0%"></div></div>
+          </div>
+
+          <div class="bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800">
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>PROTEÍNA</span>
+              <span id="liveProtTarget">/ 186g</span>
+            </div>
+            <p id="liveProtVal" class="text-lg sm:text-xl font-extrabold text-sky-400">0 g</p>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-1"><div id="liveProtBar" class="bg-sky-400 h-full rounded-full" style="width:0%"></div></div>
+          </div>
+
+          <div class="bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800">
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>CARBOHIDRATOS</span>
+              <span id="liveChoTarget">/ 380g</span>
+            </div>
+            <p id="liveChoVal" class="text-lg sm:text-xl font-extrabold text-amber-400">0 g</p>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-1"><div id="liveChoBar" class="bg-amber-400 h-full rounded-full" style="width:0%"></div></div>
+          </div>
+
+          <div class="bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800">
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>GRASAS / LÍPIDOS</span>
+              <span id="liveLipTarget">/ 79g</span>
+            </div>
+            <p id="liveLipVal" class="text-lg sm:text-xl font-extrabold text-emerald-400">0 g</p>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-1"><div id="liveLipBar" class="bg-emerald-400 h-full rounded-full" style="width:0%"></div></div>
+          </div>
+
+          <div class="col-span-2 sm:col-span-1 bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800">
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>FIBRA DIETÉTICA</span>
+              <span>Meta: 32-42g</span>
+            </div>
+            <p id="liveFibVal" class="text-lg sm:text-xl font-extrabold text-purple-400">0 g</p>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-1"><div id="liveFibBar" class="bg-purple-400 h-full rounded-full" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contenedor Dinámico de las 5 Comidas del Día -->
+      <div id="mealsContainer" class="space-y-5">
+        <!-- Renderizado dinámicamente vía JS -->
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 3: CALCULADORA DE PORCIONES DE INTERCAMBIO (PAUTA CHILE)      -->
+    <!-- ===================================================================== -->
+    <section id="section-exchanges" class="tab-section hidden space-y-6">
+      <div class="glass-card rounded-2xl p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+          <div>
+            <h3 class="font-bold text-lg text-white">Sistema de Porciones de Intercambio (Nutricionista Francisco Arancibia)</h3>
+            <p class="text-xs sm:text-sm text-slate-400">Si quieres variar un ingrediente manteniendo exactamente los mismos macros de tu pauta, intercámbialo dentro de su mismo grupo.</p>
+          </div>
+          <button onclick="resetExchangeCalc()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 border border-slate-700 self-start">
+            Reiniciar Calculadora
+          </button>
+        </div>
+
+        <!-- Simulador Interactivo de Porciones -->
+        <div class="bg-slate-950/80 rounded-2xl p-4 border border-slate-800 mb-6">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-brand-400 mb-3">Simulador Rápido de Porciones del Día</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5" id="exchangeSlidersGrid">
+            <!-- Generado por JS -->
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm">
+            <div class="flex flex-wrap gap-4">
+              <span>Total: <strong id="exTotalKcal" class="text-brand-400 text-base">0 kcal</strong></span>
+              <span>CHO: <strong id="exTotalCho" class="text-amber-400">0 g</strong></span>
+              <span>PROT: <strong id="exTotalProt" class="text-sky-400">0 g</strong></span>
+              <span>LIP: <strong id="exTotalLip" class="text-emerald-400">0 g</strong></span>
+            </div>
+            <button onclick="loadTargetPortions()" class="px-3 py-1.5 rounded-lg bg-brand-500/20 text-brand-300 hover:bg-brand-500/30 border border-brand-500/30 text-xs font-semibold">
+              Cargar Porciones Meta (93 kg)
+            </button>
+          </div>
+        </div>
+
+        <!-- Tarjetas de Equivalencias Exactas (Gramos + Medida Casera) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- 01 Cereales -->
+          <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm text-amber-400">01. Cereales y Tubérculos</span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold">30g CHO • 3g PROT</span>
+            </div>
+            <ul class="text-xs text-slate-300 space-y-1.5">
+              <li class="flex justify-between"><span>• Pan marraqueta</span> <strong class="text-white">50 g (1/2 unidad)</strong></li>
+              <li class="flex justify-between"><span>• Pan molde integral</span> <strong class="text-white">60 g (2 rebanadas)</strong></li>
+              <li class="flex justify-between"><span>• Avena tradicional</span> <strong class="text-white">45 g (1/2 taza / 6 cdas)</strong></li>
+              <li class="flex justify-between"><span>• Arroz blanco/integral</span> <strong class="text-white">40 g crudo / 110 g cocido (3/4 taza)</strong></li>
+              <li class="flex justify-between"><span>• Fideos / Tallarines</span> <strong class="text-white">40 g crudo / 110 g cocido (3/4 taza)</strong></li>
+              <li class="flex justify-between"><span>• Papa cocida</span> <strong class="text-white">150 g (1 unidad regular)</strong></li>
+              <li class="flex justify-between"><span>• Choclo cocido</span> <strong class="text-white">160 g (1 taza)</strong></li>
+            </ul>
+          </div>
+
+          <!-- 05 & 07 Proteínas -->
+          <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm text-sky-400">05. Proteínas Magras</span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-semibold">11g PROT • 1-2g LIP</span>
+            </div>
+            <ul class="text-xs text-slate-300 space-y-1.5">
+              <li class="flex justify-between"><span>• Pechuga de pollo sin piel</span> <strong class="text-white">50 g cruda / 38 g cocida</strong></li>
+              <li class="flex justify-between"><span>• Carne vacuno magra (posta/lomo liso)</span> <strong class="text-white">50 g cruda / 38 g cocida</strong></li>
+              <li class="flex justify-between"><span>• Pescado (reineta/merluza/atún)</span> <strong class="text-white">60 g crudo / 1/3 lata atún</strong></li>
+              <li class="flex justify-between"><span>• Huevo entero (1 und = 55g)</span> <strong class="text-white">1 und = 6.5g PROT + 5g LIP</strong></li>
+              <li class="flex justify-between"><span>• Claras de huevo</span> <strong class="text-white">100 g (3 claras) = 11g PROT</strong></li>
+              <li class="flex justify-between"><span>• Carne de soya / Tofu / Seitán</span> <strong class="text-white">25g soya / 80g tofu / 50g seitán</strong></li>
+            </ul>
+          </div>
+
+          <!-- 06 Legumbres -->
+          <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm text-purple-400">06. Legumbres (Alta Fibra)</span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-semibold">30g CHO • 11g PROT</span>
+            </div>
+            <ul class="text-xs text-slate-300 space-y-1.5">
+              <li class="flex justify-between"><span>• Lentejas (cruda / cocida)</span> <strong class="text-white">50 g cruda / 140 g cocida (3/4 taza)</strong></li>
+              <li class="flex justify-between"><span>• Porotos rojos/negros/tórtola</span> <strong class="text-white">50 g crudo / 140 g cocido (3/4 taza)</strong></li>
+              <li class="flex justify-between"><span>• Garbanzos</span> <strong class="text-white">50 g crudo / 130 g cocido (3/4 taza)</strong></li>
+              <li class="flex justify-between"><span>• Harina de legumbres</span> <strong class="text-white">50 g (1/2 taza)</strong></li>
+            </ul>
+            <p class="text-[11px] text-purple-300/80 mt-2.5 bg-purple-950/40 p-2 rounded-lg">
+              💡 Aportan entre 6g y 11g de fibra por porción. Ideales en almuerzos lejos del entrenamiento.
+            </p>
+          </div>
+
+          <!-- 03 Frutas -->
+          <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm text-rose-400">03. Frutas</span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-semibold">15g CHO • 0g LIP</span>
+            </div>
+            <ul class="text-xs text-slate-300 space-y-1.5">
+              <li class="flex justify-between"><span>• Plátano</span> <strong class="text-white">65 g (1/2 unidad grande)</strong></li>
+              <li class="flex justify-between"><span>• Manzana o Pera (con piel)</span> <strong class="text-white">120 g (1 unidad mediana)</strong></li>
+              <li class="flex justify-between"><span>• Kiwi</span> <strong class="text-white">130 g (2 unidades chicas)</strong></li>
+              <li class="flex justify-between"><span>• Arándanos / Frutillas</span> <strong class="text-white">140 g (1 taza)</strong></li>
+              <li class="flex justify-between"><span>• Naranja / Mandarina</span> <strong class="text-white">140 g (1 naranja / 2 mand.)</strong></li>
+              <li class="flex justify-between"><span>• Sandía / Melón</span> <strong class="text-white">200 g (1 taza)</strong></li>
+            </ul>
+          </div>
+
+          <!-- 08, 09, 10 Lípidos y Semillas -->
+          <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm text-emerald-400">08-10. Grasas Saludables & Semillas</span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">15-20g LIP (ARL)</span>
+            </div>
+            <ul class="text-xs text-slate-300 space-y-1.5">
+              <li class="flex justify-between"><span>• Palta (15g LIP + 5g CHO + 5g PROT)</span> <strong class="text-white">90 g (3 cdas colmadas)</strong></li>
+              <li class="flex justify-between"><span>• Nueces (15g LIP + 5g CHO + 5g PROT)</span> <strong class="text-white">25 g (5 mariposas)</strong></li>
+              <li class="flex justify-between"><span>• Almendras / Maní sin sal</span> <strong class="text-white">25 - 30 g (1 puñado)</strong></li>
+              <li class="flex justify-between"><span>• Aceite de oliva / maravilla (20g LIP)</span> <strong class="text-white">20 ml (4 cdtas)</strong></li>
+              <li class="flex justify-between"><span>• Chía / Linaza molida / Zapallo</span> <strong class="text-white">12 g (1 cda = 5g LIP + fibra)</strong></li>
+            </ul>
+          </div>
+
+          <!-- 02 Lácteos & 04 Azúcares Deportivos -->
+          <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm text-brand-400">02. Lácteos & 04. Azúcares Deporte</span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-brand-500/20 text-brand-300 font-semibold">Timing</span>
+            </div>
+            <ul class="text-xs text-slate-300 space-y-1.5">
+              <li class="flex justify-between"><span>• Yogurt descremado / Protein</span> <strong class="text-white">125-150 g (10g CHO + 5-14g PROT)</strong></li>
+              <li class="flex justify-between"><span>• Leche descremada / semidescremada</span> <strong class="text-white">200 ml (10g CHO + 7g PROT)</strong></li>
+              <li class="flex justify-between"><span>• Quesillo</span> <strong class="text-white">60 g (2 rebanadas = 11g PROT)</strong></li>
+              <li class="flex justify-between text-accent-400"><span>• Mermelada / Miel / Azúcar (5g CHO)</span> <strong class="text-white">10 g (1 cdta)</strong></li>
+              <li class="flex justify-between text-accent-400"><span>• Gomitas Ambrosía / Frugelé</span> <strong class="text-white">9 gomitas / 4 frugelé = 15g CHO</strong></li>
+              <li class="flex justify-between text-accent-400"><span>• Bebida Isotónica (Gatorade/Powerade)</span> <strong class="text-white">500 ml = 30g CHO + Sodio</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 4: BATCH COOKING & LISTA DE COMPRAS SEMANAL                   -->
+    <!-- ===================================================================== -->
+    <section id="section-prep" class="tab-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- Guía de Batch Cooking (Domingo / Miércoles) -->
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                <span>👨‍🍳</span> Sistema Batch Cooking (2 Sesiones/Semana)
+              </h3>
+              <p class="text-xs text-slate-400">Cocina en bloque Domingo y Miércoles para solo pesar, calentar y comer.</p>
+            </div>
+            <button onclick="resetChecklists('batch')" class="text-xs text-brand-400 hover:underline">Limpiar</button>
+          </div>
+
+          <div class="space-y-3" id="batchChecklist">
+            <!-- Renderizado por JS con persistencia en localStorage -->
+          </div>
+
+          <div class="mt-5 p-3.5 rounded-xl bg-brand-950/60 border border-brand-500/30 text-xs text-brand-200 space-y-1.5">
+            <p class="font-bold text-brand-300">⚖️ Tabla Rápida de Conversión Crudo → Cocido (Para tu pesa de cocina):</p>
+            <p>• <strong>Arroz / Fideos:</strong> 100 g crudo ≈ <strong>250 - 260 g cocido</strong> (multiplica crudo × 2.5)</p>
+            <p>• <strong>Pechuga de pollo / Vacuno magro:</strong> 100 g crudo ≈ <strong>75 g cocido</strong> (multiplica crudo × 0.75)</p>
+            <p>• <strong>Lentejas / Porotos:</strong> 100 g crudo ≈ <strong>260 - 280 g cocido</strong> (multiplica crudo × 2.7)</p>
+          </div>
+        </div>
+
+        <!-- Lista de Compras Semanal Interactiva -->
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                <span>🛒</span> Lista de Compras Semanal (7 Días • 93 kg)
+              </h3>
+              <p class="text-xs text-slate-400">Cantidades calculadas para cubrir 4 días de entreno + 3 días normales.</p>
+            </div>
+            <button onclick="resetChecklists('grocery')" class="text-xs text-brand-400 hover:underline">Limpiar</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="groceryChecklist">
+            <!-- Renderizado por JS -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 5: PROTOCOLO VOLEIBOL/RUNNING, SUPLEMENTOS & HÁBITOS           -->
+    <!-- ===================================================================== -->
+    <section id="section-sport" class="tab-section hidden space-y-6">
+      
+      <!-- Protocolo de Rendimiento Deportivo (Voleibol + Running) -->
+      <div class="glass-card rounded-2xl p-5">
+        <h3 class="font-bold text-lg text-white mb-1 flex items-center gap-2">
+          <span>🏐</span> Protocolo Nutricional en Cancha (Voleibol & Running)
+        </h3>
+        <p class="text-xs text-slate-400 mb-4">El voleibol utiliza vías glucolíticas y de fosfágenos (saltos repetidos, remates, bloqueos). La gestión de glucógeno y sodio evita calambres y caída de potencia en el 4°–5° set.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Pre-Entreno -->
+          <div class="bg-slate-900/90 rounded-2xl p-4 border-l-4 border-amber-400 border-t border-r border-b border-slate-800">
+            <span class="text-[11px] font-bold uppercase text-amber-400">90 - 120 MIN ANTES</span>
+            <h4 class="font-bold text-base text-white mt-0.5 mb-2">Carga Pre-Partido / Entreno</h4>
+            <p class="text-xs text-slate-300 mb-2">Objetivo: <strong>60 - 90g CHO</strong> de fácil digestión + baja fibra + 500 ml agua.</p>
+            <div class="bg-slate-950 p-2.5 rounded-xl text-xs text-slate-300 space-y-1">
+              <p>✅ <strong>Opción 1:</strong> 1 marraqueta (100g) + 2 cdtas mermelada/miel + 1 scoop Whey en agua.</p>
+              <p>✅ <strong>Opción 2:</strong> 60g avena cocida en agua + 1 plátano maduro (120g) + canela.</p>
+            </div>
+          </div>
+
+          <!-- Intra-Entreno -->
+          <div class="bg-slate-900/90 rounded-2xl p-4 border-l-4 border-brand-500 border-t border-r border-b border-slate-800">
+            <span class="text-[11px] font-bold uppercase text-brand-400">DURANTE (&gt; 60 MIN)</span>
+            <h4 class="font-bold text-base text-white mt-0.5 mb-2">Intra-Entreno / Torneo / Running</h4>
+            <p class="text-xs text-slate-300 mb-2">Si entrenas &gt;60 min o juegas torneo: <strong>30 - 60g CHO/hora</strong> + reposición de sodio.</p>
+            <div class="bg-slate-950 p-2.5 rounded-xl text-xs text-slate-300 space-y-1">
+              <p>✅ <strong>Voleibol:</strong> 500 ml Gatorade/Powerade (30g CHO) + 4 Frugelé o 9 gomitas (15g CHO) entre sets.</p>
+              <p>✅ <strong>Running &gt;60 min:</strong> 30–60g CHO/h (1 gel deportivo o 500ml isotónica + 3 dátiles).</p>
+            </div>
+          </div>
+
+          <!-- Post-Entreno -->
+          <div class="bg-slate-900/90 rounded-2xl p-4 border-l-4 border-sky-400 border-t border-r border-b border-slate-800">
+            <span class="text-[11px] font-bold uppercase text-sky-400">0 - 60 MIN DESPUÉS</span>
+            <h4 class="font-bold text-base text-white mt-0.5 mb-2">Ventana de Recuperación</h4>
+            <p class="text-xs text-slate-300 mb-2">Resíntesis rápida de glucógeno + síntesis proteica: <strong>35-45g PROT + 70-90g CHO</strong>.</p>
+            <div class="bg-slate-950 p-2.5 rounded-xl text-xs text-slate-300 space-y-1">
+              <p>✅ <strong>Comida Post:</strong> Tu almuerzo o cena completa (ej. 180g pollo + 100g arroz crudo) o batido Whey + 1 plátano + pan.</p>
+              <p>✅ <strong>Rehidratación:</strong> 1.5 L de líquido por cada kg de peso perdido en sudor.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calculadora y Tracker de Suplementación (93.0 kg) -->
+      <div class="glass-card rounded-2xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-bold text-lg text-white flex items-center gap-2">
+              <span>💊</span> Suplementación Basada en Evidencia (Dosificada a 93.0 kg)
+            </h3>
+            <p class="text-xs text-slate-400">La cúspide de la pirámide del rendimiento según tu pauta.</p>
+          </div>
+          <span class="text-xs px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold self-start">
+            Dosis Personalizada: 93 kg
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Creatina -->
+          <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="font-bold text-white text-sm">Creatina Monohidratada</span>
+                <span class="text-xs font-extrabold text-brand-400 bg-brand-500/15 px-2 py-0.5 rounded">5 - 9 g/día</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed mb-3">
+                Ideal para saltos explosivos en voleibol y fuerza en gimnasio. Funciona por <strong>acumulación</strong> (tómala todos los días, incluso días normales). Sello Creapure recomendado.
+              </p>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-200 bg-slate-950 p-2.5 rounded-xl border border-slate-800 cursor-pointer">
+              <input type="checkbox" id="suppCreatine" onchange="saveHabitState()" class="w-4 h-4 accent-brand-500 rounded">
+              <span>Dosis diaria tomada (5g - 9.3g)</span>
+            </label>
+          </div>
+
+          <!-- Cafeína -->
+          <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="font-bold text-white text-sm">Cafeína Pre-Partido</span>
+                <span class="text-xs font-extrabold text-amber-400 bg-amber-500/15 px-2 py-0.5 rounded">280 - 450 mg</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed mb-3">
+                Dosis efectiva: <strong>3 a 5 mg/kg</strong> (280–465 mg para 93 kg) tomada <strong>45-60 min antes</strong> de partidos exigentes. Reduce percepción de fatiga y mejora tiempo de reacción. Evitar después de las 17:00 para no dañar el sueño.
+              </p>
+            </div>
+            <div class="text-[11px] text-slate-400 bg-slate-950 p-2 rounded-xl border border-slate-800">
+              Equivale a: 1 pastilla cafeína 200mg + 1 café expreso doble (130mg).
+            </div>
+          </div>
+
+          <!-- Whey Protein -->
+          <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="font-bold text-white text-sm">Whey Protein (SOS)</span>
+                <span class="text-xs font-extrabold text-sky-400 bg-sky-500/15 px-2 py-0.5 rounded">1 Scoop (~24g)</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed mb-3">
+                Herramienta práctica ("SOS") cuando tienes poco tiempo post-entreno o no quieres cocinar. Aporta ~24g de proteína de rápida absorción (&gt;2.5g leucina).
+              </p>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-200 bg-slate-950 p-2.5 rounded-xl border border-slate-800 cursor-pointer">
+              <input type="checkbox" id="suppWhey" onchange="saveHabitState()" class="w-4 h-4 accent-brand-500 rounded">
+              <span>Scoop Whey utilizado hoy</span>
+            </label>
+          </div>
+
+          <!-- Sodio & Electrolitos -->
+          <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="font-bold text-white text-sm">Sodio & Hidratación</span>
+                <span class="text-xs font-extrabold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded">3.7 L + Sodio</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed mb-3">
+                En entrenamientos intensos con alta sudoración añade <strong>500-700 mg de sodio/L</strong> (isotónica o 1/4 cdta sal de mar en botella con jugo de limón + carbohidrato).
+              </p>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-200 bg-slate-950 p-2.5 rounded-xl border border-slate-800 cursor-pointer">
+              <input type="checkbox" id="suppWater" onchange="saveHabitState()" class="w-4 h-4 accent-brand-500 rounded">
+              <span>Meta 3.5L+ agua completada</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tracker de Hábitos Atómicos (Basado en la Mini Guía de Hábitos) -->
+      <div class="glass-card rounded-2xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-bold text-lg text-white flex items-center gap-2">
+              <span>🧠</span> Arquitectura de Hábitos (Mi Vehículo Premium)
+            </h3>
+            <p class="text-xs text-slate-400">Aplicando las 4 leyes de Hábitos Atómicos de tu guía: Hacerlo Obvio, Atractivo, Sencillo y Satisfactorio.</p>
+          </div>
+          <span id="habitScoreBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-brand-500/20 text-brand-300 border border-brand-500/30 self-start">
+            0 / 5 Hábitos Hoy
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="habitsContainer">
+          <!-- Generado por JS -->
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-900 bg-slate-950 py-5 px-4 text-center text-xs text-slate-500 no-print">
+    <p>Planificación Nutricional & Antropométrica Ajustada (93.0 kg) • Basado en pauta de <strong>@comiendo_conciencia</strong> (Nutricionista Francisco Arancibia).</p>
+    <p class="mt-1">Los pesos en gramos corresponden a porciones comestibles netas. Pesa los cereales y carnes preferentemente en crudo para máxima precisión.</p>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: LÓGICA DE DATOS, CÁLCULOS, GRÁFICOS E INTERACTIVIDAD      -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. CONFIGURACIÓN METABÓLICA Y OBJETIVOS POR MODO (93.0 KG)
+    // -----------------------------------------------------------------------
+    const dayConfigs = {
+      train: {
+        mode: 'train',
+        badge: 'MODO ENTRENAMIENTO / PARTIDO',
+        title: 'Alta Disponibilidad de Glucógeno & Recuperación Muscular',
+        desc: 'Priorizamos carbohidratos complejos y simples peri-entreno (380g CHO) para potencia explosiva en salto/remate, manteniendo 186g de proteína para blindar tus 36.3 kg de masa muscular.',
+        get: 3435,
+        naf: 'NAF 1.75',
+        deficit: '-455 kcal',
+        targetKcal: 2980,
+        targetProt: 186,
+        targetCho: 380,
+        targetLip: 79,
+        targetFiber: 38,
+        water: '3.7 - 4.2 L/día',
+        ratios: '51% CHO • 25% PROT • 24% LIP',
+        timingKcal: [620, 310, 820, 510, 720],
+        timingCho: [82, 42, 105, 78, 73]
+      },
+      normal: {
+        mode: 'normal',
+        badge: 'MODO DÍA NORMAL / DESCANSO ACTIVO',
+        title: 'Oxidación de Tejido Adiposo & Alta Saciedad con Fibra',
+        desc: 'Reducimos los carbohidratos alrededor del entrenamiento (265g CHO) y subimos vegetales y fibra soluble/insoluble para controlar el apetito, manteniendo intactos los 186g de proteína.',
+        get: 2850,
+        naf: 'NAF 1.45',
+        deficit: '-325 kcal',
+        targetKcal: 2525,
+        targetProt: 186,
+        targetCho: 265,
+        targetLip: 80,
+        targetFiber: 36,
+        water: '3.3 - 3.5 L/día',
+        ratios: '42% CHO • 29% PROT • 29% LIP',
+        timingKcal: [560, 260, 710, 320, 675],
+        timingCho: [62, 30, 78, 35, 60]
+      }
+    };
+
+    // -----------------------------------------------------------------------
+    // 2. BASE DE DATOS DE MENÚS LISTOS PARA COCINAR (PESOS EXACTOS + MACROS)
+    // -----------------------------------------------------------------------
+    const mealDatabase = {
+      train: [
+        {
+          slotId: 'desayuno',
+          slotName: '1. Desayuno Energético',
+          time: '08:00 hrs',
+          timingNote: 'Carga inicial de glucógeno hepático + proteína completa',
+          options: [
+            {
+              title: 'Opción A: Bowl de Avena Proteica con Arándanos y Chía',
+              prepTip: 'Cocina la avena con la leche descremada o agua 3 min; agrega chía, arándanos y acompaña con huevos revueltos.',
+              items: [
+                { name: 'Avena tradicional (en crudo)', weight: '75 g (3/4 taza)', kcal: 285, prot: 9.8, cho: 49.5, lip: 5.2, fib: 7.7 },
+                { name: 'Leche descremada líquida', weight: '250 ml (1 vaso)', kcal: 85, prot: 8.5, cho: 12.0, lip: 0.3, fib: 0 },
+                { name: 'Arándanos frescos o congelados', weight: '140 g (1 taza)', kcal: 80, prot: 1.0, cho: 20.0, lip: 0.4, fib: 3.4 },
+                { name: 'Semillas de chía', weight: '12 g (1 cda)', kcal: 58, prot: 2.0, cho: 5.0, lip: 3.7, fib: 4.1 },
+                { name: 'Huevos enteros revueltos (en sartén antiadherente)', weight: '110 g (2 unidades)', kcal: 155, prot: 12.6, cho: 1.1, lip: 10.6, fib: 0 }
+              ]
+            },
+            {
+              title: 'Opción B: Tostadas de Marraqueta con Huevo, Quesillo y Plátano',
+              prepTip: 'Tuesta la marraqueta crujiente, arma con quesillo y huevos revueltos, más 1 plátano mediano.',
+              items: [
+                { name: 'Pan marraqueta crujiente', weight: '100 g (1 unidad entera)', kcal: 270, prot: 8.5, cho: 56.0, lip: 1.2, fib: 2.8 },
+                { name: 'Huevos enteros', weight: '110 g (2 unidades)', kcal: 155, prot: 12.6, cho: 1.1, lip: 10.6, fib: 0 },
+                { name: 'Quesillo fresco', weight: '60 g (2 rebanadas)', kcal: 62, prot: 10.8, cho: 1.8, lip: 1.2, fib: 0 },
+                { name: 'Plátano maduro', weight: '110 g (1 unidad mediana)', kcal: 98, prot: 1.2, cho: 25.0, lip: 0.3, fib: 2.0 },
+                { name: 'Café o té + 100ml leche descremada', weight: '100 ml', kcal: 34, prot: 3.4, cho: 4.8, lip: 0.1, fib: 0 }
+              ]
+            },
+            {
+              title: 'Opción C: Pan Integral con Palta, Claras + Huevo y Yogurt Protein',
+              prepTip: 'Prepara un revuelto de 1 huevo entero + 3 claras sobre pan integral tostado con palta.',
+              items: [
+                { name: 'Pan de molde integral', weight: '90 g (3 rebanadas)', kcal: 225, prot: 9.0, cho: 42.0, lip: 2.5, fib: 5.4 },
+                { name: 'Huevo entero (1 und) + Claras pasteurizadas (100g)', weight: '155 g total', kcal: 125, prot: 17.3, cho: 1.2, lip: 5.3, fib: 0 },
+                { name: 'Palta Hass pisada', weight: '50 g (2 cdas)', kcal: 80, prot: 1.0, cho: 4.2, lip: 7.3, fib: 3.3 },
+                { name: 'Yogurt Protein descremado (o Griego light)', weight: '150 g (1 pote)', kcal: 95, prot: 14.0, cho: 8.5, lip: 0.5, fib: 0 },
+                { name: 'Kiwi pelado', weight: '130 g (2 unidades chicas)', kcal: 79, prot: 1.4, cho: 19.0, lip: 0.6, fib: 4.4 }
+              ]
+            }
+          ]
+        },
+        {
+          slotId: 'colacion1',
+          slotName: '2. Colación Media Mañana',
+          time: '11:00 hrs',
+          timingNote: 'Mantiene aminoácidos estables y aporta fibra prebiótica',
+          options: [
+            {
+              title: 'Opción A: Yogurt Protein + Manzana con Piel + Linaza Molida',
+              prepTip: 'Mezcla la linaza recién molida dentro del yogurt y come la manzana con cáscara para máxima pectina.',
+              items: [
+                { name: 'Yogurt Protein natural o sabor', weight: '150 g (1 unidad)', kcal: 95, prot: 14.0, cho: 8.5, lip: 0.5, fib: 0 },
+                { name: 'Manzana roja o verde con piel', weight: '150 g (1 unidad grande)', kcal: 78, prot: 0.4, cho: 20.5, lip: 0.2, fib: 3.6 },
+                { name: 'Semillas de linaza molida', weight: '12 g (1 cda)', kcal: 64, prot: 2.2, cho: 3.4, lip: 5.0, fib: 3.3 },
+                { name: 'Nueces mariposa', weight: '12 g (2.5 unidades)', kcal: 78, prot: 1.8, cho: 1.6, lip: 7.8, fib: 0.8 }
+              ]
+            },
+            {
+              title: 'Opción B: Batido Rápido Whey + Plátano + Almendras',
+              prepTip: 'Licúa el scoop de Whey con agua fría y medio plátano; acompaña con almendras.',
+              items: [
+                { name: 'Whey Protein (1 scoop estándar)', weight: '32 g (1 medida)', kcal: 125, prot: 24.0, cho: 2.5, lip: 1.8, fib: 0 },
+                { name: 'Plátano', weight: '100 g (1 unidad chica)', kcal: 89, prot: 1.1, cho: 22.8, lip: 0.3, fib: 1.7 },
+                { name: 'Almendras naturales', weight: '15 g (12 unidades)', kcal: 87, prot: 3.2, cho: 3.2, lip: 7.5, fib: 1.8 }
+              ]
+            },
+            {
+              title: 'Opción C: Sándwich Rápido de Quesillo, Tomate y Naranja',
+              prepTip: 'Ideal para llevar en mochila a la universidad/trabajo.',
+              items: [
+                { name: 'Pan molde integral', weight: '60 g (2 rebanadas)', kcal: 150, prot: 6.0, cho: 28.0, lip: 1.7, fib: 3.6 },
+                { name: 'Quesillo fresco', weight: '90 g (3 rebanadas)', kcal: 93, prot: 16.2, cho: 2.7, lip: 1.8, fib: 0 },
+                { name: 'Tomate en rodajas', weight: '60 g (1/2 unidad)', kcal: 11, prot: 0.5, cho: 2.3, lip: 0.1, fib: 0.7 },
+                { name: 'Naranja pelada', weight: '150 g (1 unidad)', kcal: 70, prot: 1.4, cho: 17.5, lip: 0.2, fib: 2.7 }
+              ]
+            }
+          ]
+        },
+        {
+          slotId: 'almuerzo',
+          slotName: '3. Almuerzo Completo (Carga Principal)',
+          time: '14:00 hrs',
+          timingNote: 'Comida densa en nutrientes, carbohidratos complejos y vegetales',
+          options: [
+            {
+              title: 'Opción A: Pechuga de Pollo a la Plancha + Arroz + Ensalada Surtida',
+              prepTip: 'Pesa 200g de pechuga cruda (~150g cocida) y 110g de arroz crudo (~275g cocido). Aliña la ensalada con 2 cdtas de aceite de oliva.',
+              items: [
+                { name: 'Pechuga de pollo sin piel (peso crudo / ~150g cocida)', weight: '200 g crudo', kcal: 220, prot: 45.0, cho: 0.0, lip: 2.6, fib: 0 },
+                { name: 'Arroz blanco o parbolizado (peso crudo / ~275g cocido)', weight: '110 g crudo', kcal: 396, prot: 7.7, cho: 86.0, lip: 0.7, fib: 1.4 },
+                { name: 'Brócoli al vapor + Zanahoria rallada', weight: '150 g total', kcal: 54, prot: 3.2, cho: 11.2, lip: 0.4, fib: 4.3 },
+                { name: 'Tomate + Lechuga fresca', weight: '120 g total', kcal: 20, prot: 1.1, cho: 4.3, lip: 0.2, fib: 1.5 },
+                { name: 'Aceite de oliva extra virgen (para aliñar)', weight: '10 ml (2 cdtas)', kcal: 90, prot: 0.0, cho: 0.0, lip: 10.0, fib: 0 }
+              ]
+            },
+            {
+              title: 'Opción B: Tallarines con Salsa Bolognesa Magra de Vacuno + Ensalada',
+              prepTip: 'Usa posta rosada o negra molida/picada (200g cruda) con salsa de tomate natural y 110g de fideos en crudo.',
+              items: [
+                { name: 'Carne vacuno magra posta/lomo liso (peso crudo / ~150g cocida)', weight: '200 g crudo', kcal: 256, prot: 43.0, cho: 0.0, lip: 8.4, fib: 0 },
+                { name: 'Fideos / Tallarines (peso crudo / ~275g cocidos)', weight: '110 g crudo', kcal: 390, prot: 13.2, cho: 81.4, lip: 1.6, fib: 3.5 },
+                { name: 'Salsa de tomate natural + cebolla/pimentón', weight: '120 g', kcal: 42, prot: 1.8, cho: 8.5, lip: 0.3, fib: 2.2 },
+                { name: 'Ensalada de espinaca cruda y pepino', weight: '120 g', kcal: 22, prot: 2.0, cho: 3.8, lip: 0.3, fib: 2.0 },
+                { name: 'Aceite de oliva (1 cdta)', weight: '5 ml (1 cdta)', kcal: 45, prot: 0.0, cho: 0.0, lip: 5.0, fib: 0 }
+              ]
+            },
+            {
+              title: 'Opción C: Guiso de Lentejas con Arroz y Pechuga de Pollo',
+              prepTip: 'Combinación top de aminoácidos y fibra soluble/insoluble. Si entrenas muy pronto después (<2h), prefiere Opción A.',
+              items: [
+                { name: 'Lentejas secas (peso crudo / ~215g cocidas)', weight: '80 g crudo', kcal: 282, prot: 19.6, cho: 48.0, lip: 0.9, fib: 9.1 },
+                { name: 'Arroz (peso crudo / ~125g cocido)', weight: '50 g crudo', kcal: 180, prot: 3.5, cho: 39.0, lip: 0.3, fib: 0.7 },
+                { name: 'Pechuga de pollo en cubos (peso crudo / ~105g cocida)', weight: '140 g crudo', kcal: 154, prot: 31.5, cho: 0.0, lip: 1.8, fib: 0 },
+                { name: 'Zapallo camote + zanahoria del guiso', weight: '100 g', kcal: 35, prot: 1.0, cho: 8.2, lip: 0.1, fib: 1.8 },
+                { name: 'Aceite de oliva + ensalada de tomate', weight: '10 ml + 100g', kcal: 108, prot: 0.9, cho: 3.9, lip: 10.2, fib: 1.2 }
+              ]
+            }
+          ]
+        },
+        {
+          slotId: 'peri',
+          slotName: '4. Pre / Intra Entreno Voleibol o Running',
+          time: '17:30 - 19:30 hrs',
+          timingNote: 'Combustible rápido de baja fibra para rendir al 100% sin pesadez',
+          options: [
+            {
+              title: 'Opción A: Pre-Entreno Marraqueta + Miel + Isotónica/Gomitas Intra',
+              prepTip: 'Come el pan con miel/mermelada 60-90 min antes de entrar a cancha; bebe la isotónica durante el entreno.',
+              items: [
+                { name: 'Pan marraqueta (baja fibra, absorción rápida)', weight: '75 g (3/4 unidad)', kcal: 202, prot: 6.4, cho: 42.0, lip: 0.9, fib: 2.1 },
+                { name: 'Mermelada o Miel de abeja', weight: '25 g (2.5 cdtas)', kcal: 72, prot: 0.1, cho: 18.0, lip: 0.0, fib: 0.2 },
+                { name: 'Bebida Isotónica (Gatorade / Powerade) durante entreno', weight: '500 ml (1 botella)', kcal: 120, prot: 0.0, cho: 30.0, lip: 0.0, fib: 0 },
+                { name: 'Whey Protein (1/2 scoop en agua pre o post inmediato)', weight: '16 g (1/2 medida)', kcal: 62, prot: 12.0, cho: 1.2, lip: 0.9, fib: 0 }
+              ]
+            },
+            {
+              title: 'Opción B: Avena Instantánea + Plátano + Frugelé Intra-Partido',
+              prepTip: 'Licúa o remoja la avena con el plátano 90 min antes; usa los Frugelé en cambios de set si el partido pasa de 60 min.',
+              items: [
+                { name: 'Avena instantánea (remojada en agua/canela)', weight: '50 g (1/2 taza)', kcal: 190, prot: 6.5, cho: 33.0, lip: 3.5, fib: 5.1 },
+                { name: 'Plátano maduro', weight: '120 g (1 unidad)', kcal: 107, prot: 1.3, cho: 27.4, lip: 0.4, fib: 2.0 },
+                { name: 'Gomitas Frugelé (intra-entreno >60 min)', weight: '40 g (8 unidades)', kcal: 132, prot: 1.6, cho: 31.0, lip: 0.0, fib: 0 }
+              ]
+            },
+            {
+              title: 'Opción C: Pan Molde Blanco/Integral + Jamón de Pavo + Jugo/Dátiles',
+              prepTip: 'Sándwich liviano de rápida digestión antes de entrenar.',
+              items: [
+                { name: 'Pan de molde', weight: '75 g (2.5 rebanadas)', kcal: 195, prot: 6.8, cho: 37.5, lip: 2.0, fib: 2.0 },
+                { name: 'Pechuga de pavo cocida / pollo laminado', weight: '60 g (3 láminas)', kcal: 66, prot: 12.6, cho: 1.2, lip: 1.1, fib: 0 },
+                { name: 'Dátiles sin carozo o pasas (pre/intra)', weight: '45 g (4-5 dátiles)', kcal: 126, prot: 1.0, cho: 33.5, lip: 0.1, fib: 3.2 },
+                { name: 'Bebida Isotónica', weight: '250 ml', kcal: 60, prot: 0.0, cho: 15.0, lip: 0.0, fib: 0 }
+              ]
+            }
+          ]
+        },
+        {
+          slotId: 'cena',
+          slotName: '5. Once / Cena Post-Entreno (Recuperación)',
+          time: '21:00 hrs',
+          timingNote: 'Reposición nocturna de glucógeno muscular y reparación tisular',
+          options: [
+            {
+              title: 'Opción A: Pollo/Pescado a la Plancha + Papa Cocida + Palta y Verduras',
+              prepTip: 'Cena saciante y limpia. Puedes dorar las papas cocidas en airfryer sin aceite.',
+              items: [
+                { name: 'Pechuga de pollo o Reineta (peso crudo / ~150g cocida)', weight: '200 g crudo', kcal: 220, prot: 45.0, cho: 0.0, lip: 2.6, fib: 0 },
+                { name: 'Papa cocida o al horno (con piel lavada)', weight: '250 g (2 papas medianas)', kcal: 215, prot: 5.0, cho: 49.0, lip: 0.3, fib: 4.5 },
+                { name: 'Palta Hass', weight: '75 g (2.5 cdas)', kcal: 120, prot: 1.5, cho: 6.4, lip: 11.0, fib: 5.0 },
+                { name: 'Ensalada de tomate, lechuga y espárragos/porotos verdes', weight: '150 g', kcal: 35, prot: 2.2, cho: 7.0, lip: 0.3, fib: 2.8 }
+              ]
+            },
+            {
+              title: 'Opción B: Once Chilena Fitness (Marraqueta + Atún + Palta + Huevo)',
+              prepTip: 'Clásica once rápida después de llegar tarde de entrenar.',
+              items: [
+                { name: 'Pan marraqueta', weight: '100 g (1 unidad entera)', kcal: 270, prot: 8.5, cho: 56.0, lip: 1.2, fib: 2.8 },
+                { name: 'Atún al agua drenado (1 lata grande)', weight: '120 g drenado', kcal: 132, prot: 28.8, cho: 0.0, lip: 1.2, fib: 0 },
+                { name: 'Huevo duro o revuelto', weight: '55 g (1 unidad)', kcal: 78, prot: 6.3, cho: 0.6, lip: 5.3, fib: 0 },
+                { name: 'Palta Hass', weight: '60 g (2 cdas)', kcal: 96, prot: 1.2, cho: 5.1, lip: 8.8, fib: 4.0 },
+                { name: 'Tomate en rodajas + Té de hierbas', weight: '100 g', kcal: 18, prot: 0.9, cho: 3.9, lip: 0.2, fib: 1.2 }
+              ]
+            },
+            {
+              title: 'Opción C: Salteado de Carne Magra con Arroz y Verduras',
+              prepTip: 'Saltea tiras de posta con pimentón, cebolla, zapallo italiano y salsa de soya baja en sodio.',
+              items: [
+                { name: 'Posta negra o rosada en tiras (peso crudo / ~135g cocida)', weight: '180 g crudo', kcal: 230, prot: 38.7, cho: 0.0, lip: 7.6, fib: 0 },
+                { name: 'Arroz cocido (80g en crudo / ~200g cocido)', weight: '80 g crudo', kcal: 288, prot: 5.6, cho: 62.5, lip: 0.5, fib: 1.0 },
+                { name: 'Mix verduras salteadas (zapallo italiano, pimentón, champiñón)', weight: '180 g', kcal: 48, prot: 3.0, cho: 9.5, lip: 0.4, fib: 3.4 },
+                { name: 'Aceite de oliva para saltear (1.5 cdtas)', weight: '7.5 ml', kcal: 68, prot: 0.0, cho: 0.0, lip: 7.5, fib: 0 }
+              ]
+            }
+          ]
+        }
+      ],
+
+      // ---------------------------------------------------------------------
+      // MENÚS DÍA NORMAL / DESCANSO ACTIVO (~2,525 kcal | 186g P | 265g C | 80g L)
+      // ---------------------------------------------------------------------
+      normal: [
+        {
+          slotId: 'desayuno',
+          slotName: '1. Desayuno Saciante (Alta Proteína & Fibra)',
+          time: '08:30 hrs',
+          timingNote: 'Control glucémico y máxima saciedad matinal',
+          options: [
+            {
+              title: 'Opción A: Bowl de Avena con Arándanos, Chía + 2 Huevos',
+              prepTip: 'Porción moderada de avena (50g) con chía y huevos para mantenerte saciado toda la mañana.',
+              items: [
+                { name: 'Avena tradicional (en crudo)', weight: '50 g (1/2 taza)', kcal: 190, prot: 6.5, cho: 33.0, lip: 3.5, fib: 5.1 },
+                { name: 'Leche descremada', weight: '200 ml (1 taza)', kcal: 68, prot: 6.8, cho: 9.6, lip: 0.2, fib: 0 },
+                { name: 'Arándanos', weight: '120 g (3/4 taza)', kcal: 68, prot: 0.9, cho: 17.0, lip: 0.4, fib: 2.9 },
+                { name: 'Semillas de chía', weight: '12 g (1 cda)', kcal: 58, prot: 2.0, cho: 5.0, lip: 3.7, fib: 4.1 },
+                { name: 'Huevos enteros revueltos', weight: '110 g (2 unidades)', kcal: 155, prot: 12.6, cho: 1.1, lip: 10.6, fib: 0 }
+              ]
+            },
+            {
+              title: 'Opción B: Tostadas Integrales con Palta, Huevo y Quesillo',
+              prepTip: 'Desayuno salado alto en proteína y grasas monoinsaturadas.',
+              items: [
+                { name: 'Pan de molde integral', weight: '60 g (2 rebanadas)', kcal: 150, prot: 6.0, cho: 28.0, lip: 1.7, fib: 3.6 },
+                { name: 'Huevos enteros', weight: '110 g (2 unidades)', kcal: 155, prot: 12.6, cho: 1.1, lip: 10.6, fib: 0 },
+                { name: 'Quesillo fresco', weight: '60 g (2 rebanadas)', kcal: 62, prot: 10.8, cho: 1.8, lip: 1.2, fib: 0 },
+                { name: 'Palta Hass', weight: '60 g (2 cdas)', kcal: 96, prot: 1.2, cho: 5.1, lip: 8.8, fib: 4.0 },
+                { name: 'Kiwi o Frutillas', weight: '130 g', kcal: 75, prot: 1.3, cho: 18.0, lip: 0.5, fib: 4.2 }
+              ]
+            },
+            {
+              title: 'Opción C: Omelette de Verduras + 1/2 Marraqueta + Yogurt Protein',
+              prepTip: 'Omelette de 2 huevos + 2 claras con espinaca y champiñones.',
+              items: [
+                { name: 'Huevos (2 und) + Claras (70g)', weight: '180 g total', kcal: 190, prot: 20.3, cho: 1.6, lip: 10.7, fib: 0 },
+                { name: 'Espinaca y champiñones salteados', weight: '80 g', kcal: 18, prot: 2.0, cho: 2.8, lip: 0.2, fib: 1.6 },
+                { name: 'Pan marraqueta', weight: '50 g (1/2 unidad)', kcal: 135, prot: 4.3, cho: 28.0, lip: 0.6, fib: 1.4 },
+                { name: 'Yogurt Protein descremado', weight: '150 g (1 pote)', kcal: 95, prot: 14.0, cho: 8.5, lip: 0.5, fib: 0 },
+                { name: 'Frutillas frescas', weight: '140 g (1 taza)', kcal: 45, prot: 0.9, cho: 10.8, lip: 0.4, fib: 2.8 }
+              ]
+            }
+          ]
+        },
+        {
+          slotId: 'colacion1',
+          slotName: '2. Colación Media Mañana',
+          time: '11:30 hrs',
+          timingNote: 'Fibra soluble + proteína magra',
+          options: [
+            {
+              title: 'Opción A: Yogurt Protein + Manzana + Linaza Molida',
+              prepTip: 'Aporta 7g de fibra y 17g de proteína con muy pocas calorías.',
+              items: [
+                { name: 'Yogurt Protein descremado', weight: '150 g (1 pote)', kcal: 95, prot: 14.0, cho: 8.5, lip: 0.5, fib: 0 },
+                { name: 'Manzana con piel', weight: '130 g (1 unidad mediana)', kcal: 68, prot: 0.3, cho: 17.8, lip: 0.2, fib: 3.1 },
+                { name: 'Semillas de linaza molida', weight: '12 g (1 cda)', kcal: 64, prot: 2.2, cho: 3.4, lip: 5.0, fib: 3.3 }
+              ]
+            },
+            {
+              title: 'Opción B: Batido Whey en Agua + Almendras + Pera',
+              prepTip: 'Snack rápido y fácil de transportar.',
+              items: [
+                { name: 'Whey Protein (1 scoop)', weight: '32 g (1 medida)', kcal: 125, prot: 24.0, cho: 2.5, lip: 1.8, fib: 0 },
+                { name: 'Almendras naturales', weight: '15 g (12 unidades)', kcal: 87, prot: 3.2, cho: 3.2, lip: 7.5, fib: 1.8 },
+                { name: 'Pera con piel', weight: '120 g (1 unidad chica)', kcal: 68, prot: 0.4, cho: 18.0, lip: 0.1, fib: 3.6 }
+              ]
+            },
+            {
+              title: 'Opción C: Rollitos de Jamón de Pavo, Quesillo y Nueces',
+              prepTip: 'Opción baja en carbohidratos para días sedentarios.',
+              items: [
+                { name: 'Quesillo fresco', weight: '90 g (3 rebanadas)', kcal: 93, prot: 16.2, cho: 2.7, lip: 1.8, fib: 0 },
+                { name: 'Pechuga de pavo cocida', weight: '50 g (2.5 láminas)', kcal: 55, prot: 10.5, cho: 1.0, lip: 0.9, fib: 0 },
+                { name: 'Nueces mariposa', weight: '15 g (3 unidades)', kcal: 98, prot: 2.3, cho: 2.0, lip: 9.8, fib: 1.0 },
+                { name: 'Mandarina', weight: '100 g (1 grande)', kcal: 53, prot: 0.8, cho: 13.3, lip: 0.3, fib: 1.8 }
+              ]
+            }
+          ]
+        },
+        {
+          slotId: 'almuerzo',
+          slotName: '3. Almuerzo Alto en Volumen & Fibra',
+          time: '14:15 hrs',
+          timingNote: 'Menor carga de cereal (75g crudo) + doble porción de verduras',
+          options: [
+            {
+              title: 'Opción A: Pechuga de Pollo + Arroz Moderado + Gran Ensalada',
+              prepTip: '220g de pechuga cruda (~165g cocida) y 75g de arroz crudo (~190g cocido) con abundantes vegetales.',
+              items: [
+                { name: 'Pechuga de pollo sin piel (peso crudo / ~165g cocida)', weight: '220 g crudo', kcal: 242, prot: 49.5, cho: 0.0, lip: 2.9, fib: 0 },
+                { name: 'Arroz blanco o integral (peso crudo / ~190g cocido)', weight: '75 g crudo', kcal: 270, prot: 5.3, cho: 58.5, lip: 0.5, fib: 1.0 },
+                { name: 'Brócoli + Coliflor + Zanahoria', weight: '200 g total', kcal: 68, prot: 4.2, cho: 13.8, lip: 0.5, fib: 5.6 },
+                { name: 'Tomate + Lechuga + Pepino', weight: '150 g total', kcal: 24, prot: 1.3, cho: 5.2, lip: 0.2, fib: 1.8 },
+                { name: 'Aceite de oliva extra virgen (2 cdtas)', weight: '10 ml', kcal: 90, prot: 0.0, cho: 0.0, lip: 10.0, fib: 0 }
+              ]
+            },
+            {
+              title: 'Opción B: Guiso de Porotos Rojos o Lentejas con Pollo y Verduras',
+              prepTip: 'En días sin entreno las legumbres brillan por su efecto prebiótico y saciedad prolongada.',
+              items: [
+                { name: 'Porotos rojos o lentejas (peso crudo / ~215g cocidos)', weight: '80 g crudo', kcal: 278, prot: 18.8, cho: 48.5, lip: 1.0, fib: 11.5 },
+                { name: 'Pechuga de pollo en cubos (peso crudo / ~135g cocida)', weight: '180 g crudo', kcal: 198, prot: 40.5, cho: 0.0, lip: 2.3, fib: 0 },
+                { name: 'Zapallo + Acelga/Espinaca + Cebolla', weight: '180 g', kcal: 54, prot: 2.8, cho: 11.5, lip: 0.3, fib: 3.8 },
+                { name: 'Ensalada de tomate y repollo morado', weight: '120 g', kcal: 28, prot: 1.3, cho: 6.2, lip: 0.2, fib: 2.2 },
+                { name: 'Aceite de oliva (2 cdtas)', weight: '10 ml', kcal: 90, prot: 0.0, cho: 0.0, lip: 10.0, fib: 0 }
+              ]
+            },
+            {
+              title: 'Opción C: Carne Magra a la Plancha + Papas Doradas + Ensalada',
+              prepTip: 'Posta negra/rosada con papas al horno y ensalada verde.',
+              items: [
+                { name: 'Carne vacuno magra (peso crudo / ~160g cocida)', weight: '210 g crudo', kcal: 269, prot: 45.2, cho: 0.0, lip: 8.8, fib: 0 },
+                { name: 'Papa cocida o airfryer (con piel)', weight: '250 g (2 medianas)', kcal: 215, prot: 5.0, cho: 49.0, lip: 0.3, fib: 4.5 },
+                { name: 'Porotos verdes + Tomate + Lechuga', weight: '200 g', kcal: 48, prot: 2.8, cho: 10.2, lip: 0.3, fib: 3.6 },
+                { name: 'Aceite de oliva (2 cdtas)', weight: '10 ml', kcal: 90, prot: 0.0, cho: 0.0, lip: 10.0, fib: 0 }
+              ]
+            }
+          ]
+        },
+        {
+          slotId: 'peri',
+          slotName: '4. Colación de Tarde (Control de Ansiedad)',
+          time: '17:30 hrs',
+          timingNote: 'Sin azúcares deportivos; enfoque en proteína, grasa saludable y fibra',
+          options: [
+            {
+              title: 'Opción A: Batido Whey en Leche Descremada + Nueces',
+              prepTip: 'Cremoso, dulce sin azúcar añadida y muy saciante.',
+              items: [
+                { name: 'Whey Protein (1 scoop)', weight: '32 g (1 medida)', kcal: 125, prot: 24.0, cho: 2.5, lip: 1.8, fib: 0 },
+                { name: 'Leche descremada líquida', weight: '200 ml (1 taza)', kcal: 68, prot: 6.8, cho: 9.6, lip: 0.2, fib: 0 },
+                { name: 'Nueces mariposa', weight: '20 g (4 unidades)', kcal: 130, prot: 3.0, cho: 2.7, lip: 13.0, fib: 1.3 }
+              ]
+            },
+            {
+              title: 'Opción B: 1/2 Marraqueta con Palta y Huevo Duro',
+              prepTip: 'Merienda salada tradicional chilena ajustada en porción.',
+              items: [
+                { name: 'Pan marraqueta', weight: '50 g (1/2 unidad)', kcal: 135, prot: 4.3, cho: 28.0, lip: 0.6, fib: 1.4 },
+                { name: 'Palta Hass', weight: '45 g (1.5 cdas)', kcal: 72, prot: 0.9, cho: 3.8, lip: 6.6, fib: 3.0 },
+                { name: 'Huevo duro', weight: '55 g (1 unidad)', kcal: 78, prot: 6.3, cho: 0.6, lip: 5.3, fib: 0 },
+                { name: 'Claras cocidas adicionales (o quesillo 40g)', weight: '40 g quesillo', kcal: 41, prot: 7.2, cho: 1.2, lip: 0.8, fib: 0 }
+              ]
+            },
+            {
+              title: 'Opción C: Yogurt Griego/Protein + Almendras + Arándanos',
+              prepTip: 'Postre saludable de media tarde.',
+              items: [
+                { name: 'Yogurt Protein descremado', weight: '150 g (1 pote)', kcal: 95, prot: 14.0, cho: 8.5, lip: 0.5, fib: 0 },
+                { name: 'Almendras tostadas sin sal', weight: '25 g (1 puñado / 20 und)', kcal: 145, prot: 5.3, cho: 5.4, lip: 12.5, fib: 2.8 },
+                { name: 'Arándanos frescos', weight: '100 g (2/3 taza)', kcal: 57, prot: 0.7, cho: 14.5, lip: 0.3, fib: 2.4 }
+              ]
+            }
+          ]
+        },
+        {
+          slotId: 'cena',
+          slotName: '5. Cena / Once Ligera (Descanso Nocturno)',
+          time: '20:45 hrs',
+          timingNote: 'Alta proteína para síntesis nocturna + carbohidrato moderado',
+          options: [
+            {
+              title: 'Opción A: Reineta/Pollo a la Plancha + Papa/Arroz Moderado + Palta',
+              prepTip: 'Cena ligera que favorece el sueño profundo y la recuperación.',
+              items: [
+                { name: 'Pechuga de pollo o Pescado (peso crudo / ~165g cocida)', weight: '220 g crudo', kcal: 242, prot: 49.5, cho: 0.0, lip: 2.9, fib: 0 },
+                { name: 'Arroz cocido (50g en crudo / ~130g cocido) o Papa (180g)', weight: '50 g arroz crudo', kcal: 180, prot: 3.5, cho: 39.0, lip: 0.3, fib: 0.7 },
+                { name: 'Palta Hass', weight: '75 g (2.5 cdas)', kcal: 120, prot: 1.5, cho: 6.4, lip: 11.0, fib: 5.0 },
+                { name: 'Ensalada verde (espinaca, apio, tomate, pepino)', weight: '180 g', kcal: 36, prot: 2.4, cho: 7.2, lip: 0.3, fib: 3.1 }
+              ]
+            },
+            {
+              title: 'Opción B: Once Integral con Atún, Palta, Quesillo y Tomate',
+              prepTip: 'Sin necesidad de cocinar en la noche.',
+              items: [
+                { name: 'Pan de molde integral', weight: '60 g (2 rebanadas)', kcal: 150, prot: 6.0, cho: 28.0, lip: 1.7, fib: 3.6 },
+                { name: 'Atún al agua drenado', weight: '120 g (1 lata)', kcal: 132, prot: 28.8, cho: 0.0, lip: 1.2, fib: 0 },
+                { name: 'Quesillo fresco', weight: '60 g (2 rebanadas)', kcal: 62, prot: 10.8, cho: 1.8, lip: 1.2, fib: 0 },
+                { name: 'Palta Hass', weight: '75 g (2.5 cdas)', kcal: 120, prot: 1.5, cho: 6.4, lip: 11.0, fib: 5.0 },
+                { name: 'Tomate + Lechuga', weight: '150 g', kcal: 25, prot: 1.3, cho: 5.4, lip: 0.2, fib: 1.8 }
+              ]
+            },
+            {
+              title: 'Opción C: Tortilla Española Saludable de Huevo, Papa y Pollo',
+              prepTip: 'Prepara en sartén con 1 cdta de aceite de oliva, papa cocida en láminas, cebolla y pollo desmenuzado.',
+              items: [
+                { name: 'Pechuga de pollo desmenuzada (peso crudo / ~120g cocida)', weight: '160 g crudo', kcal: 176, prot: 36.0, cho: 0.0, lip: 2.1, fib: 0 },
+                { name: 'Huevos enteros', weight: '110 g (2 unidades)', kcal: 155, prot: 12.6, cho: 1.1, lip: 10.6, fib: 0 },
+                { name: 'Papa cocida en láminas', weight: '200 g (1.5 medianas)', kcal: 172, prot: 4.0, cho: 39.2, lip: 0.2, fib: 3.6 },
+                { name: 'Ensalada de tomate y lechuga + 1 cdta aceite oliva', weight: '150 g + 5 ml', kcal: 70, prot: 1.3, cho: 5.4, lip: 5.2, fib: 1.8 }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    // -----------------------------------------------------------------------
+    // 3. DATOS PARA PORCIONES DE INTERCAMBIO, BATCH COOKING Y HÁBITOS
+    // -----------------------------------------------------------------------
+    const exchangeGroups = [
+      { id: 'cereales', name: 'Cereales', cho: 30, prot: 3, lip: 1, count: 6, color: 'text-amber-400' },
+      { id: 'frutas', name: 'Frutas', cho: 15, prot: 0, lip: 0, count: 3, color: 'text-rose-400' },
+      { id: 'verduras', name: 'Verduras', cho: 5, prot: 2, lip: 0, count: 3, color: 'text-emerald-400' },
+      { id: 'lacteos', name: 'Lácteos Desc.', cho: 10, prot: 7, lip: 1, count: 2, color: 'text-sky-400' },
+      { id: 'proteinas', name: 'Prot. Magras', cho: 0, prot: 11, lip: 2, count: 10, color: 'text-blue-400' },
+      { id: 'legumbres', name: 'Legumbres', cho: 30, prot: 11, lip: 1, count: 1, color: 'text-purple-400' },
+      { id: 'arl', name: 'Palta/Nueces', cho: 5, prot: 5, lip: 15, count: 2, color: 'text-lime-400' },
+      { id: 'aceites', name: 'Aceites', cho: 0, prot: 0, lip: 20, count: 1, color: 'text-yellow-400' }
+    ];
+
+    const batchCookingSteps = [
+      { id: 'b1', title: 'Proteínas Base (Domingo & Miércoles)', desc: 'Cocinar 1.2 kg de pechuga de pollo a la plancha/horno (rinde ~900g cocido) y 600g de posta magra. Guardar en tuppers por porciones de 150g cocidos.' },
+      { id: 'b2', title: 'Carbohidratos Complejos (Arroz / Fideos / Papas)', desc: 'Cocinar 600g de arroz en crudo (rinde ~1.5 kg cocido) + 800g de papas lavadas al vapor/horno. Enfriar bien antes de refrigerar (almidón resistente = mejor microbiota).' },
+      { id: 'b3', title: 'Legumbres de la Semana', desc: 'Remojar 12 hrs y cocinar 350g de lentejas o porotos rojos con zapallo y zanahoria. Congelar 2 tuppers individuales listos para calentar.' },
+      { id: 'b4', title: 'Frutas y Verduras "Hacerlo Obvio y Sencillo"', desc: 'Lavar y desinfectar lechuga, espinaca y brócoli (dejar brócoli blanqueado 3 min). Dejar manzanas, plátanos y naranjas lavados a la vista en el mesón.' },
+      { id: 'b5', title: 'Semillas Listas para Absorción', desc: 'Moler 100g de linaza en juguera/procesadora y guardar en frasco hermético oscuro en el refrigerador (entera no se absorbe).' },
+      { id: 'b6', title: 'Mochila Deportiva Lista (Pre/Intra Voleibol)', desc: 'Dejar en el bolso deportivo 2 botellas de isotónica, 1 bolsa de Frugelé/gomitas y shaker con 1 scoop de Whey.' }
+    ];
+
+    const groceryCategories = [
+      {
+        cat: '🥩 Proteínas y Lácteos',
+        items: [
+          '2.4 kg Pechuga de pollo sin piel',
+          '1.0 kg Carne vacuno magra (posta negra/rosada)',
+          '3 Latas de atún al agua (160g)',
+          '24 Huevos grandes (1 bandeja)',
+          '1.5 kg Filete de reineta o merluza (opcional)',
+          '2 Paquetes de quesillo fresco',
+          '7 Yogurts Protein descremados',
+          '2 Litros leche descremada',
+          '1 Tarro Whey Protein (reposición)'
+        ]
+      },
+      {
+        cat: '🌾 Cereales y Legumbres',
+        items: [
+          '1.5 kg Arroz blanco o parbolizado',
+          '1 kg Avena tradicional en hojuelas',
+          '14 Unidades pan marraqueta (congelar)',
+          '1 Bolsa pan de molde integral',
+          '2 Paquetes tallarines / fideos (400g)',
+          '2 kg Papas medianas',
+          '500 g Lentejas o porotos rojos'
+        ]
+      },
+      {
+        cat: '🥑 Grasas Saludables & Semillas',
+        items: [
+          '1.2 kg Palta Hass (5-6 unidades)',
+          '250 g Nueces mariposa',
+          '250 g Almendras naturales',
+          '200 g Semillas de chía',
+          '200 g Semillas de linaza (para moler)',
+          '1 Botella aceite de oliva extra virgen'
+        ]
+      },
+      {
+        cat: '🥦 Frutas, Verduras & Deporte',
+        items: [
+          '10 Plátanos (mezclar maduros y verdes)',
+          '7 Manzanas + 6 Kiwis + 5 Naranjas',
+          '500 g Arándanos (frescos o congelados)',
+          '2 Matas de brócoli + 1 bolsa espinaca',
+          '1.5 kg Tomates + 2 lechugas + 2 pepinos',
+          '4 Botellas isotónica (Gatorade/Powerade)',
+          '1 Bolsa Frugelé o gomitas + Miel/Mermelada'
+        ]
+      }
+    ];
+
+    const dailyHabitsList = [
+      { id: 'h1', law: '1. Identidad', text: 'Tratar mi cuerpo como vehículo de alto rendimiento: cumplir gramos de proteína (186g) hoy.' },
+      { id: 'h2', law: '2. Hacerlo Obvio', text: 'Pesar mis carbohidratos (arroz/avena/pan) y proteínas en crudo antes de cocinar.' },
+      { id: 'h3', law: '3. Hacerlo Sencillo', text: 'Consumir 35g+ de fibra (frutas con piel, verduras, linaza/chía o legumbres) fuera del pre-entreno.' },
+      { id: 'h4', law: '4. Timing Deportivo', text: 'Hidratarme con 3.5L+ de agua y respetar mi carga de CHO pre/post voleibol o running.' },
+      { id: 'h5', law: '5. Reforzamiento', text: 'Disfrutar mi comida post-entreno sin pantallas distractoras y dormir 7.5–8.5 hrs para recuperar.' }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 4. ESTADO GLOBAL DE LA APLICACIÓN
+    // -----------------------------------------------------------------------
+    let currentDayMode = 'train'; // 'train' | 'normal'
+    let selectedMeals = {
+      train: [0, 0, 0, 0, 0],
+      normal: [0, 0, 0, 0, 0]
+    };
+
+    let macroChartInstance = null;
+    let isakChartInstance = null;
+    let timingChartInstance = null;
+
+    // -----------------------------------------------------------------------
+    // 5. FUNCIONES DE NAVEGACIÓN Y CAMBIO DE MODO
+    // -----------------------------------------------------------------------
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`section-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('tab-active');
+        btn.classList.add('text-slate-400');
+      });
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      activeBtn.classList.add('tab-active');
+      activeBtn.classList.remove('text-slate-400');
+
+      if (tabName === 'dashboard') {
+        updateCharts();
+      }
+    }
+
+    function setDayMode(mode) {
+      currentDayMode = mode;
+      const cfg = dayConfigs[mode];
+
+      // Actualizar botones superiores
+      const btnTrain = document.getElementById('btnModeTrain');
+      const btnNormal = document.getElementById('btnModeNormal');
+      if (mode === 'train') {
+        btnTrain.className = 'flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 bg-brand-500 text-white shadow-md';
+        btnNormal.className = 'flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 text-slate-400 hover:text-white';
+      } else {
+        btnNormal.className = 'flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 bg-brand-500 text-white shadow-md';
+        btnTrain.className = 'flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 text-slate-400 hover:text-white';
+      }
+
+      // Actualizar Banner
+      document.getElementById('bannerBadge').textContent = cfg.badge;
+      document.getElementById('bannerTitle').textContent = cfg.title;
+      document.getElementById('bannerDesc').textContent = cfg.desc;
+      document.getElementById('bannerKcal').innerHTML = `${cfg.targetKcal.toLocaleString('es-CL')} <span class="text-xs font-normal text-slate-400">kcal</span>`;
+
+      // Actualizar KPIs Dashboard
+      document.getElementById('kpiNafBadge').textContent = cfg.naf;
+      document.getElementById('kpiGet').textContent = cfg.get.toLocaleString('es-CL');
+      document.getElementById('kpiDeficit').textContent = cfg.deficit;
+      document.getElementById('kpiProt').textContent = cfg.targetProt;
+      document.getElementById('kpiFiber').textContent = cfg.targetFiber;
+      document.getElementById('kpiWater').textContent = cfg.water;
+
+      // Actualizar Barras de Macros
+      document.getElementById('macroRatioText').textContent = cfg.ratios;
+      document.getElementById('macroChoGrams').textContent = `${cfg.targetCho} g`;
+      document.getElementById('macroChoPerKg').textContent = `${(cfg.targetCho / 93).toFixed(1)} g/kg`;
+      document.getElementById('macroChoKcal').textContent = `${(cfg.targetCho * 4).toLocaleString('es-CL')} kcal`;
+
+      document.getElementById('macroProtGrams').textContent = `${cfg.targetProt} g`;
+      document.getElementById('macroProtPerKg').textContent = `${(cfg.targetProt / 93).toFixed(1)} g/kg`;
+      document.getElementById('macroProtKcal').textContent = `${(cfg.targetProt * 4).toLocaleString('es-CL')} kcal`;
+
+      document.getElementById('macroLipGrams').textContent = `${cfg.targetLip} g`;
+      document.getElementById('macroLipPerKg').textContent = `${(cfg.targetLip / 93).toFixed(2)} g/kg`;
+      document.getElementById('macroLipKcal').textContent = `${(cfg.targetLip * 9).toLocaleString('es-CL')} kcal`;
+
+      const totalMacroKcal = cfg.targetCho * 4 + cfg.targetProt * 4 + cfg.targetLip * 9;
+      document.getElementById('barCho').style.width = `${Math.round((cfg.targetCho * 4 / totalMacroKcal) * 100)}%`;
+      document.getElementById('barProt').style.width = `${Math.round((cfg.targetProt * 4 / totalMacroKcal) * 100)}%`;
+      document.getElementById('barLip').style.width = `${Math.round((cfg.targetLip * 9 / totalMacroKcal) * 100)}%`;
+
+      // Actualizar tag en sección Menús y re-renderizar comidas
+      document.getElementById('mealModeTag').textContent = mode === 'train' ? 'Plan Día Entreno' : 'Plan Día Normal';
+      renderMeals();
+      updateCharts();
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. RENDERIZADO DE MENÚS INTERACTIVOS & CÁLCULO EN VIVO
+    // -----------------------------------------------------------------------
+    function applyPresetMenu(optionIndex) {
+      selectedMeals[currentDayMode] = [optionIndex, optionIndex, optionIndex, optionIndex, optionIndex];
+      renderMeals();
+    }
+
+    function selectMealOption(slotIdx, optionIdx) {
+      selectedMeals[currentDayMode][slotIdx] = optionIdx;
+      renderMeals();
+    }
+
+    function renderMeals() {
+      const container = document.getElementById('mealsContainer');
+      const slots = mealDatabase[currentDayMode];
+      const currentSelections = selectedMeals[currentDayMode];
+
+      let dayTotals = { kcal: 0, prot: 0, cho: 0, lip: 0, fib: 0 };
+
+      container.innerHTML = slots.map((slot, slotIdx) => {
+        const chosenIdx = currentSelections[slotIdx];
+        const meal = slot.options[chosenIdx];
+
+        // Sumar macros de esta comida
+        const mealTotals = meal.items.reduce((acc, item) => {
+          acc.kcal += item.kcal;
+          acc.prot += item.prot;
+          acc.cho += item.cho;
+          acc.lip += item.lip;
+          acc.fib += item.fib;
+          return acc;
+        }, { kcal: 0, prot: 0, cho: 0, lip: 0, fib: 0 });
+
+        dayTotals.kcal += mealTotals.kcal;
+        dayTotals.prot += mealTotals.prot;
+        dayTotals.cho += mealTotals.cho;
+        dayTotals.lip += mealTotals.lip;
+        dayTotals.fib += mealTotals.fib;
+
+        const optionButtonsHtml = slot.options.map((opt, oIdx) => {
+          const isSelected = oIdx === chosenIdx;
+          const label = ['Opción A', 'Opción B', 'Opción C'][oIdx];
+          return `
+            <button onclick="selectMealOption(${slotIdx}, ${oIdx})"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${isSelected ? 'bg-brand-500 text-white shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">
+              ${label}
+            </button>
+          `;
+        }).join('');
+
+        const rowsHtml = meal.items.map(item => `
+          <tr class="border-b border-slate-800/70 hover:bg-slate-800/40 transition">
+            <td class="py-2.5 pr-3 font-medium text-slate-200">${item.name}</td>
+            <td class="py-2.5 px-2 text-brand-300 font-bold whitespace-nowrap">${item.weight}</td>
+            <td class="py-2.5 px-2 text-right text-slate-300">${Math.round(item.kcal)}</td>
+            <td class="py-2.5 px-2 text-right text-sky-400 font-semibold">${item.prot.toFixed(1)}g</td>
+            <td class="py-2.5 px-2 text-right text-amber-400 font-semibold">${item.cho.toFixed(1)}g</td>
+            <td class="py-2.5 px-2 text-right text-emerald-400 font-semibold">${item.lip.toFixed(1)}g</td>
+            <td class="py-2.5 pl-2 text-right text-purple-400">${item.fib.toFixed(1)}g</td>
+          </tr>
+        `).join('');
+
+        return `
+          <div class="glass-card rounded-2xl p-4 sm:p-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-md bg-slate-800 text-brand-400 border border-slate-700">${slot.time}</span>
+                  <h4 class="font-bold text-base text-white">${slot.slotName}</h4>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">${slot.timingNote}</p>
+              </div>
+              <div class="flex items-center gap-1.5 self-start md:self-auto">
+                ${optionButtonsHtml}
+              </div>
+            </div>
+
+            <div class="mt-3 mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-900/90 px-3.5 py-2.5 rounded-xl border border-slate-800">
+              <div>
+                <p class="font-bold text-sm text-brand-300">${meal.title}</p>
+                <p class="text-xs text-slate-400 mt-0.5">👨‍🍳 <em>${meal.prepTip}</em></p>
+              </div>
+              <div class="flex flex-wrap gap-2 text-xs font-bold shrink-0">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-white">${Math.round(mealTotals.kcal)} kcal</span>
+                <span class="px-2 py-1 rounded-lg bg-sky-500/15 text-sky-300">${mealTotals.prot.toFixed(0)}g P</span>
+                <span class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300">${mealTotals.cho.toFixed(0)}g C</span>
+                <span class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-300">${mealTotals.lip.toFixed(0)}g G</span>
+                <span class="px-2 py-1 rounded-lg bg-purple-500/15 text-purple-300">${mealTotals.fib.toFixed(1)}g Fib</span>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="text-[11px] uppercase text-slate-400 border-b border-slate-800">
+                    <th class="py-2 pr-3">Alimento / Ingrediente</th>
+                    <th class="py-2 px-2">Peso Exacto & Medida</th>
+                    <th class="py-2 px-2 text-right">Kcal</th>
+                    <th class="py-2 px-2 text-right">Prot</th>
+                    <th class="py-2 px-2 text-right">CHO</th>
+                    <th class="py-2 px-2 text-right">Grasa</th>
+                    <th class="py-2 pl-2 text-right">Fibra</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rowsHtml}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Actualizar barra superior acumulada
+      const cfg = dayConfigs[currentDayMode];
+      document.getElementById('liveKcalTarget').textContent = `/ ${cfg.targetKcal} kcal`;
+      document.getElementById('liveProtTarget').textContent = `/ ${cfg.targetProt}g`;
+      document.getElementById('liveChoTarget').textContent = `/ ${cfg.targetCho}g`;
+      document.getElementById('liveLipTarget').textContent = `/ ${cfg.targetLip}g`;
+
+      document.getElementById('liveKcalVal').textContent = `${Math.round(dayTotals.kcal).toLocaleString('es-CL')} kcal`;
+      document.getElementById('liveProtVal').textContent = `${dayTotals.prot.toFixed(1)} g`;
+      document.getElementById('liveChoVal').textContent = `${dayTotals.cho.toFixed(1)} g`;
+      document.getElementById('liveLipVal').textContent = `${dayTotals.lip.toFixed(1)} g`;
+      document.getElementById('liveFibVal').textContent = `${dayTotals.fib.toFixed(1)} g`;
+
+      document.getElementById('liveKcalBar').style.width = `${Math.min(100, (dayTotals.kcal / cfg.targetKcal) * 100)}%`;
+      document.getElementById('liveProtBar').style.width = `${Math.min(100, (dayTotals.prot / cfg.targetProt) * 100)}%`;
+      document.getElementById('liveChoBar').style.width = `${Math.min(100, (dayTotals.cho / cfg.targetCho) * 100)}%`;
+      document.getElementById('liveLipBar').style.width = `${Math.min(100, (dayTotals.lip / cfg.targetLip) * 100)}%`;
+      document.getElementById('liveFibBar').style.width = `${Math.min(100, (dayTotals.fib / 38) * 100)}%`;
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. GRÁFICOS INTERACTIVOS CON CHART.JS
+    // -----------------------------------------------------------------------
+    function initCharts() {
+      Chart.defaults.color = '#94a3b8';
+      Chart.defaults.font.family = "'Inter', sans-serif";
+
+      // 1. Doughnut Macros
+      const ctxMacro = document.getElementById('macroDoughnutChart').getContext('2d');
+      macroChartInstance = new Chart(ctxMacro, {
+        type: 'doughnut',
+        data: {
+          labels: ['Carbohidratos (kcal)', 'Proteínas (kcal)', 'Lípidos (kcal)'],
+          datasets: [{
+            data: [1520, 744, 711],
+            backgroundColor: ['#fbbf24', '#38bdf8', '#34d399'],
+            borderColor: '#0f172a',
+            borderWidth: 3,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14, font: { size: 11 } } }
+          }
+        }
+      });
+
+      // 2. ISAK Composición Corporal (4 Componentes)
+      const ctxIsak = document.getElementById('isakBarChart').getContext('2d');
+      isakChartInstance = new Chart(ctxIsak, {
+        type: 'bar',
+        data: {
+          labels: ['Masa Muscular', 'Tejido Adiposo', 'Masa Ósea', 'Residual'],
+          datasets: [
+            {
+              label: 'ISAK 94.9 kg',
+              data: [36.28, 31.99, 12.99, 13.64],
+              backgroundColor: 'rgba(148, 163, 184, 0.45)',
+              borderRadius: 6
+            },
+            {
+              label: 'Actual 93.0 kg (Est.)',
+              data: [36.25, 30.15, 12.99, 13.61],
+              backgroundColor: '#00A09D',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, grid: { color: 'rgba(148, 163, 184, 0.1)' } },
+            x: { grid: { display: false } }
+          },
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+          }
+        }
+      });
+
+      // 3. Timing Energético por Comida
+      const ctxTiming = document.getElementById('timingBarChart').getContext('2d');
+      timingChartInstance = new Chart(ctxTiming, {
+        type: 'bar',
+        data: {
+          labels: ['Desayuno', 'Colación', 'Almuerzo', 'Peri-Entreno', 'Once/Cena'],
+          datasets: [
+            {
+              label: 'Calorías (kcal)',
+              data: dayConfigs.train.timingKcal,
+              backgroundColor: 'rgba(0, 160, 157, 0.8)',
+              borderRadius: 6,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Carbohidratos (g)',
+              data: dayConfigs.train.timingCho,
+              type: 'line',
+              borderColor: '#fbbf24',
+              backgroundColor: '#fbbf24',
+              tension: 0.35,
+              pointRadius: 4,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { type: 'linear', position: 'left', beginAtZero: true, grid: { color: 'rgba(148, 163, 184, 0.1)' } },
+            y1: { type: 'linear', position: 'right', beginAtZero: true, grid: { drawOnChartArea: false } },
+            x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+          },
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    function updateCharts() {
+      if (!macroChartInstance || !timingChartInstance) return;
+      const cfg = dayConfigs[currentDayMode];
+
+      macroChartInstance.data.datasets[0].data = [
+        cfg.targetCho * 4,
+        cfg.targetProt * 4,
+        cfg.targetLip * 9
+      ];
+      macroChartInstance.update();
+
+      timingChartInstance.data.datasets[0].data = cfg.timingKcal;
+      timingChartInstance.data.datasets[1].data = cfg.timingCho;
+      timingChartInstance.update();
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. CALCULADORA DE PORCIONES DE INTERCAMBIO
+    // -----------------------------------------------------------------------
+    function renderExchangeCalculator() {
+      const grid = document.getElementById('exchangeSlidersGrid');
+      grid.innerHTML = exchangeGroups.map((g, idx) => `
+        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 flex flex-col justify-between">
+          <div>
+            <p class="text-xs font-bold ${g.color}">${g.name}</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">${g.cho}C • ${g.prot}P • ${g.lip}G</p>
+          </div>
+          <div class="flex items-center justify-between mt-3 bg-slate-950 rounded-lg p-1 border border-slate-800">
+            <button onclick="changeExchangeCount(${idx}, -0.5)" class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs">-</button>
+            <span id="exCount-${idx}" class="text-xs font-extrabold text-white">${g.count}</span>
+            <button onclick="changeExchangeCount(${idx}, 0.5)" class="w-6 h-6 rounded bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs">+</button>
+          </div>
+        </div>
+      `).join('');
+      recalcExchanges();
+    }
+
+    function changeExchangeCount(idx, delta) {
+      exchangeGroups[idx].count = Math.max(0, exchangeGroups[idx].count + delta);
+      document.getElementById(`exCount-${idx}`).textContent = exchangeGroups[idx].count;
+      recalcExchanges();
+    }
+
+    function recalcExchanges() {
+      let cho = 0, prot = 0, lip = 0;
+      exchangeGroups.forEach(g => {
+        cho += g.cho * g.count;
+        prot += g.prot * g.count;
+        lip += g.lip * g.count;
+      });
+      const kcal = cho * 4 + prot * 4 + lip * 9;
+      document.getElementById('exTotalKcal').textContent = `${Math.round(kcal).toLocaleString('es-CL')} kcal`;
+      document.getElementById('exTotalCho').textContent = `${cho.toFixed(1)} g`;
+      document.getElementById('exTotalProt').textContent = `${prot.toFixed(1)} g`;
+      document.getElementById('exTotalLip').textContent = `${lip.toFixed(1)} g`;
+    }
+
+    function resetExchangeCalc() {
+      exchangeGroups.forEach((g, idx) => {
+        g.count = 0;
+        document.getElementById(`exCount-${idx}`).textContent = 0;
+      });
+      recalcExchanges();
+    }
+
+    function loadTargetPortions() {
+      const preset = currentDayMode === 'train' ? [8, 3, 3, 2, 11, 1, 2, 1] : [5, 2.5, 4, 2, 11, 1, 2, 1];
+      exchangeGroups.forEach((g, idx) => {
+        g.count = preset[idx];
+        document.getElementById(`exCount-${idx}`).textContent = g.count;
+      });
+      recalcExchanges();
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. CHECKLISTS INTERACTIVOS (BATCH COOKING, COMPRAS Y HÁBITOS)
+    // -----------------------------------------------------------------------
+    function renderChecklists() {
+      const savedState = JSON.parse(localStorage.getItem('rafaelNutriState93') || '{}');
+
+      // Batch cooking
+      const batchEl = document.getElementById('batchChecklist');
+      batchEl.innerHTML = batchCookingSteps.map(step => {
+        const checked = savedState[step.id] ? 'checked' : '';
+        return `
+          <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-brand-500/40 cursor-pointer transition">
+            <input type="checkbox" id="${step.id}" ${checked} onchange="saveCheckState('${step.id}', this.checked)" class="mt-1 w-4 h-4 accent-brand-500 rounded shrink-0">
+            <div>
+              <p class="text-xs sm:text-sm font-bold text-white">${step.title}</p>
+              <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">${step.desc}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      // Lista de compras
+      const groceryEl = document.getElementById('groceryChecklist');
+      groceryEl.innerHTML = groceryCategories.map((group, gIdx) => {
+        const itemsHtml = group.items.map((item, iIdx) => {
+          const itemId = `g_${gIdx}_${iIdx}`;
+          const checked = savedState[itemId] ? 'checked' : '';
+          return `
+            <label class="flex items-center gap-2 text-xs text-slate-300 hover:text-white cursor-pointer py-1">
+              <input type="checkbox" id="${itemId}" ${checked} onchange="saveCheckState('${itemId}', this.checked)" class="w-3.5 h-3.5 accent-brand-500 rounded shrink-0">
+              <span>${item}</span>
+            </label>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-slate-900/90 p-3.5 rounded-xl border border-slate-800">
+            <h4 class="font-bold text-xs text-brand-300 mb-2 pb-1.5 border-b border-slate-800">${group.cat}</h4>
+            <div class="space-y-0.5">${itemsHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Hábitos Atómicos
+      const habitsEl = document.getElementById('habitsContainer');
+      habitsEl.innerHTML = dailyHabitsList.map(h => {
+        const checked = savedState[h.id] ? 'checked' : '';
+        return `
+          <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-brand-500/40 cursor-pointer transition">
+            <input type="checkbox" id="${h.id}" ${checked} onchange="saveHabitState()" class="mt-0.5 w-4 h-4 accent-brand-500 rounded shrink-0">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-brand-400">${h.law}</span>
+              <p class="text-xs text-slate-200 mt-0.5">${h.text}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      // Restaurar suplementos
+      if (savedState.suppCreatine) document.getElementById('suppCreatine').checked = true;
+      if (savedState.suppWhey) document.getElementById('suppWhey').checked = true;
+      if (savedState.suppWater) document.getElementById('suppWater').checked = true;
+
+      updateHabitBadge();
+    }
+
+    function saveCheckState(id, isChecked) {
+      const savedState = JSON.parse(localStorage.getItem('rafaelNutriState93') || '{}');
+      savedState[id] = isChecked;
+      localStorage.setItem('rafaelNutriState93', JSON.stringify(savedState));
+    }
+
+    function saveHabitState() {
+      const savedState = JSON.parse(localStorage.getItem('rafaelNutriState93') || '{}');
+      dailyHabitsList.forEach(h => {
+        const el = document.getElementById(h.id);
+        if (el) savedState[h.id] = el.checked;
+      });
+      savedState.suppCreatine = document.getElementById('suppCreatine')?.checked || false;
+      savedState.suppWhey = document.getElementById('suppWhey')?.checked || false;
+      savedState.suppWater = document.getElementById('suppWater')?.checked || false;
+      localStorage.setItem('rafaelNutriState93', JSON.stringify(savedState));
+      updateHabitBadge();
+    }
+
+    function updateHabitBadge() {
+      let completed = 0;
+      dailyHabitsList.forEach(h => {
+        if (document.getElementById(h.id)?.checked) completed++;
+      });
+      document.getElementById('habitScoreBadge').textContent = `${completed} / ${dailyHabitsList.length} Hábitos Hoy`;
+    }
+
+    function resetChecklists(type) {
+      const savedState = JSON.parse(localStorage.getItem('rafaelNutriState93') || '{}');
+      Object.keys(savedState).forEach(key => {
+        if (type === 'batch' && key.startsWith('b')) delete savedState[key];
+        if (type === 'grocery' && key.startsWith('g_')) delete savedState[key];
+      });
+      localStorage.setItem('rafaelNutriState93', JSON.stringify(savedState));
+      renderChecklists();
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. INICIALIZACIÓN AL CARGAR LA PÁGINA
+    // -----------------------------------------------------------------------
+    window.onload = function () {
+      initCharts();
+      renderExchangeCalculator();
+      renderChecklists();
+      setDayMode('train');
+    };
+  </script>
+</body>
+</html>
